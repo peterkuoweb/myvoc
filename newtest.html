@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GEPT Vocabulary Ultimate Generator v4.0 (AI Powered)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- A4 Layout & Print Reset --- */
+        @page {
+            size: A4;
+            margin: 0;
+        }
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact;
+        }
+        body {
+            background-color: #f3f4f6;
+            margin: 0;
+            padding: 20px;
+            font-family: 'Poppins', 'Noto Sans TC', sans-serif;
+            color: #333;
+        }
+
+        /* --- UI Layer (Screen Only) --- */
+        #ui-layer {
+            max-width: 900px;
+            margin: 0 auto 40px auto;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        .card h2 { margin-top: 0; color: #2d3436; font-weight: 700; }
+        .card p { color: #636e72; font-size: 14px; margin-bottom: 15px; }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 2px solid #dfe6e9;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 13px;
+            resize: vertical;
+        }
+        textarea:focus { outline: none; border-color: #0984e3; }
+
+        /* Buttons */
+        .btn {
+            border: none;
+            padding: 10px 24px;
+            font-size: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.1s, background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary { background: #0984e3; color: white; }
+        .btn-primary:hover { background: #74b9ff; }
+        .btn-success { background: #00b894; color: white; }
+        .btn-success:hover { background: #55efc4; }
+        .btn-warning { background: #fdcb6e; color: #2d3436; }
+        .btn-warning:hover { background: #ffeaa7; }
+        .btn:disabled { background: #b2bec3; cursor: not-allowed; }
+
+        /* Progress Bar */
+        .progress-wrap {
+            height: 20px;
+            background: #dfe6e9;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+            position: relative;
+        }
+        .progress-bar {
+            height: 100%;
+            background: #00cec9;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .progress-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: 0;
+            line-height: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        /* AI Panel */
+        #ai-panel {
+            display: none; /* Hidden by default */
+            border: 2px dashed #fdcb6e;
+            background: #fffcf0;
+        }
+        .input-key {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #dfe6e9;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-family: monospace;
+        }
+        .stat-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        .bg-red { background: #ff7675; color: white; }
+        .bg-green { background: #55efc4; color: #2d3436; }
+
+        /* --- Sheet Layout (A4 Print) --- */
+        .sheet-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+        .sheet {
+            background: white;
+            width: 210mm;
+            min-height: 297mm;
+            padding: 15mm 20mm;
+            position: relative;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            page-break-after: always;
+            overflow: hidden;
+        }
+
+        /* Sheet Internal Styles */
+        .header {
+            border-bottom: 3px double #2c3e50;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        .header h1 { font-size: 22px; margin: 0; color: #2d3436; }
+        
+        .section-tag {
+            background: #2d3436;
+            color: white;
+            padding: 4px 12px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 4px;
+            margin: 15px 0 10px 0;
+            display: inline-block;
+        }
+
+        .q-row { margin-bottom: 12px; font-size: 15px; line-height: 1.5; }
+        
+        .hint-cn {
+            background: #f1f2f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            min-width: 80px;
+            display: inline-block;
+            text-align: center;
+            margin-right: 8px;
+        }
+
+        .matching-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            background: #fafafa;
+            padding: 15px;
+            border: 1px dashed #b2bec3;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .mc-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            margin-top: 4px;
+            padding-left: 15px;
+            font-size: 13px;
+            color: #636e72;
+        }
+
+        /* GEPT Box */
+        .gept-special {
+            border-left: 5px solid #e17055;
+            background: #fff5f0;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+        }
+
+        /* Answer Key */
+        .answer-page { column-count: 2; column-gap: 30px; }
+        .ans-block { break-inside: avoid; margin-bottom: 15px; font-size: 11px; border-bottom: 1px dotted #e0e0e0; }
+        .ans-title { color: #e17055; font-weight: bold; }
+
+        /* --- Print Mode --- */
+        @media print {
+            body { background: none; padding: 0; }
+            #ui-layer { display: none !important; }
+            .sheet-container { gap: 0; width: 100%; }
+            .sheet { box-shadow: none; margin: 0; width: 100%; height: 100%; border: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="ui-layer">
+    <!-- Step 1: Input -->
+    <div class="card" id="step1-card">
+        <h2>1. 資料輸入</h2>
+        <p>請將 Day 1 ~ Day 30 的文字貼在下方。程式會先嘗試使用免費字典抓取例句。</p>
+        <textarea id="input-text" placeholder="Day 1..."></textarea>
+        <button class="btn btn-primary" onclick="startInitialScan()">🚀 開始第一階段掃描 (Dictionary API)</button>
+    </div>
+
+    <!-- Step 2: AI Retry (Hidden initially) -->
+    <div class="card" id="ai-panel">
+        <h2>2. AI 補完計畫 (OpenRouter)</h2>
+        <p>偵測到 <span id="missing-count" class="stat-badge bg-red">0</span> 個單字沒有例句。是否使用 AI 生成？</p>
+        <p style="font-size:12px; color:#e17055;">推薦使用 OpenRouter 免費模型 (mistralai/devstral-2512:free)。API Key 請至 openrouter.ai 獲取。</p>
+        
+        <input type="password" id="api-key" class="input-key" placeholder="在此貼上 sk-or-v1-..." value="">
+        
+        <div style="display:flex; gap:10px; justify-content:center;">
+            <button class="btn btn-warning" onclick="startAIBackfill()">🤖 AI 生成缺失例句</button>
+            <button class="btn btn-success" onclick="finalizeAndRender()">➡️ 跳過，直接使用定義填空</button>
+        </div>
+    </div>
+
+    <!-- Status & Progress -->
+    <div class="card" id="status-card" style="display:none;">
+        <div id="status-text" style="font-weight:bold; margin-bottom:5px;">處理中...</div>
+        <div class="progress-wrap">
+            <div class="progress-bar" id="progress-bar"></div>
+            <div class="progress-text" id="progress-text">0%</div>
+        </div>
+        <button id="final-print-btn" class="btn btn-success" style="display:none; width:100%; justify-content:center;" onclick="window.print()">🖨️ 完成！一鍵下載 PDF / 列印</button>
+    </div>
+</div>
+
+<div id="output-area" class="sheet-container">
+    <!-- Result Sheets -->
+</div>
+
+<script>
+    // --- Data & State ---
+    let allWords = [];
+    const geptTips = [
+        { t: "易混淆字：Effect vs Affect", c: "Affect (v.) 影響；Effect (n.) 效果。例：The rain affected the game." },
+        { t: "文法重點：感官動詞", c: "See/Hear/Watch + O + V(原形) 或 V-ing。強調事實用原形，強調進行用V-ing。" },
+        { t: "寫作技巧：轉折詞", c: "多用 However, Therefore, Moreover 連接句子，避免流水帳。" },
+        { t: "文法重點：使役動詞", c: "Make/Have/Let + O + V(原形)。例：Let him go." },
+        { t: "易混淆字：Rise vs Raise", c: "Rise (vi.) 上升（無受詞）；Raise (vt.) 舉起（有受詞）。" },
+        { t: "文法重點：假設語氣", c: "與現在相反：If I were you, I would..." },
+        { t: "寫作技巧：主題句", c: "段落第一句直接破題 (Topic Sentence)，不要鋪陳太久。" },
+        { t: "易混淆字：Lie vs Lay", c: "Lie (躺/說謊)；Lay (放置，需受詞)。" },
+        { t: "文法重點：Used to", c: "used to + V (過去習慣)；be used to + V-ing (現在習慣)。" },
+        { t: "閱讀技巧：Skimming", c: "先看首尾段掌握大意，再看題目。" }
+    ];
+
+    // --- Core Logic ---
+
+    function parseInput() {
+        const text = document.getElementById('input-text').value;
+        const lines = text.split('\n');
+        const list = [];
+        const regex = /^([a-zA-Z\-\s]+)\s+([a-z]+\.?)\s+(.+)$/;
+
+        lines.forEach(line => {
+            line = line.trim();
+            if(!line || line.startsWith('Day') || line.includes('以下為您')) return;
+            const match = line.match(regex);
+            if(match) {
+                list.push({
+                    en: match[1].trim(),
+                    pos: match[2].trim(),
+                    ch: match[3].trim(),
+                    sentences: [],
+                    status: 'pending' // pending, found, ai-pending, ai-done, failed
+                });
+            }
+        });
+        return list;
+    }
+
+    // --- Phase 1: Free Dictionary API ---
+    async function startInitialScan() {
+        allWords = parseInput();
+        if(allWords.length === 0) return alert("請貼上文字！");
+
+        document.getElementById('step1-card').style.display = 'none';
+        document.getElementById('status-card').style.display = 'block';
+        updateStatus("第一階段：正在搜尋免費字典例句...", 0);
+
+        const batchSize = 5;
+        for(let i=0; i<allWords.length; i+=batchSize) {
+            const batch = allWords.slice(i, i+batchSize);
+            await Promise.all(batch.map(w => fetchFreeDict(w)));
+            updateStatus(null, Math.round(((i+batch.length)/allWords.length)*100));
+            await new Promise(r => setTimeout(r, 200)); // Rate limit buffer
+        }
+
+        const missing = allWords.filter(w => w.sentences.length < 2).length;
+        
+        if(missing > 0) {
+            document.getElementById('ai-panel').style.display = 'block';
+            document.getElementById('missing-count').textContent = missing;
+            updateStatus(`第一階段完成。有 ${missing} 個單字缺例句，等待指示...`, 100);
+        } else {
+            finalizeAndRender();
+        }
+    }
+
+    async function fetchFreeDict(word) {
+        try {
+            const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word.en}`);
+            if(!res.ok) return;
+            const data = await res.json();
+            
+            let sents = [];
+            data.forEach(entry => {
+                entry.meanings?.forEach(m => {
+                    m.definitions?.forEach(d => {
+                        if(d.example) sents.push(d.example);
+                    });
+                });
+            });
+            // Filter short/duplicate sentences
+            word.sentences = [...new Set(sents)].filter(s => s.length > 15 && s.length < 150).slice(0, 2);
+            if(word.sentences.length >= 1) word.status = 'found';
+        } catch(e) { console.log(e); }
+    }
+
+    // --- Phase 2: AI Backfill ---
+    async function startAIBackfill() {
+        const apiKey = document.getElementById('api-key').value.trim();
+        if(!apiKey) return alert("請輸入 OpenRouter API Key");
+
+        document.getElementById('ai-panel').style.display = 'none';
+        
+        // Filter words needing sentences
+        const targets = allWords.filter(w => w.sentences.length < 2);
+        updateStatus(`AI 補完啟動：正在生成 ${targets.length} 個單字的例句...`, 0);
+
+        // Queue system for AI
+        const concurrency = 3; // OpenRouter free tier limit check
+        for(let i=0; i<targets.length; i+=concurrency) {
+            const batch = targets.slice(i, i+concurrency);
+            await Promise.all(batch.map(w => fetchAI(w, apiKey)));
+            
+            updateStatus(`AI 生成中... (${i + batch.length}/${targets.length})`, Math.round(((i+batch.length)/targets.length)*100));
+            // Slight delay to be polite
+            await new Promise(r => setTimeout(r, 500)); 
+        }
+
+        finalizeAndRender();
+    }
+
+    async function fetchAI(word, key) {
+        const prompt = `Create 2 simple English example sentences for the word "${word.en}" (${word.pos}, meaning: ${word.ch}). The sentences must contain the word "${word.en}". Return ONLY a JSON array of strings, e.g. ["Sentence 1.", "Sentence 2."]. No other text.`;
+
+        try {
+            const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${key}`,
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    "model": "mistralai/devstral-2512:free", // Specified Free Model
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.7
+                })
+            });
+            
+            const data = await res.json();
+            const content = data.choices[0].message.content;
+            
+            // Safe Parse
+            let cleanJson = content.replace(/```json/g, '').replace(/```/g, '').trim();
+            // Sometimes models add text before/after, try to extract array
+            const arrayMatch = cleanJson.match(/\[.*\]/s);
+            if(arrayMatch) cleanJson = arrayMatch[0];
+
+            const sents = JSON.parse(cleanJson);
+            if(Array.isArray(sents)) {
+                word.sentences = sents;
+                word.status = 'ai-done';
+            }
+        } catch(e) {
+            console.error("AI Error for " + word.en, e);
+            word.status = 'failed';
+        }
+    }
+
+    // --- Phase 3: Rendering ---
+    function updateStatus(msg, pct) {
+        if(msg) document.getElementById('status-text').textContent = msg;
+        document.getElementById('progress-bar').style.width = `${pct}%`;
+        document.getElementById('progress-text').textContent = `${pct}%`;
+    }
+
+    function finalizeAndRender() {
+        updateStatus("正在排版 PDF...", 100);
+        document.getElementById('ai-panel').style.display = 'none';
+        
+        const container = document.getElementById('output-area');
+        container.innerHTML = "";
+        
+        let ansKeys = [];
+        const unitSize = 6;
+        const totalUnits = Math.ceil(allWords.length / unitSize);
+
+        for(let i=0; i<totalUnits; i++) {
+            const unitWords = allWords.slice(i*unitSize, (i+1)*unitSize);
+            const unitNum = i+1;
+            
+            // Build Unit
+            const uData = buildUnitData(unitNum, unitWords);
+            ansKeys.push(uData.ans);
+            container.appendChild(renderUnit(uData));
+
+            // Extras (Review & GEPT)
+            if(unitNum % 5 === 0) {
+                const reviewWords = allWords.slice((i-4)*unitSize, (i+1)*unitSize);
+                const rData = buildReviewData(unitNum, reviewWords);
+                ansKeys.push(rData.ans);
+                container.appendChild(renderReview(rData));
+
+                const tip = geptTips[(unitNum/5 - 1) % geptTips.length] || geptTips[0];
+                container.appendChild(renderGEPT(unitNum, tip));
+            }
+        }
+
+        container.appendChild(renderAnswers(ansKeys));
+        
+        document.getElementById('final-print-btn').style.display = 'flex';
+        updateStatus("準備完成！", 100);
+    }
+
+    // --- Helper Builders ---
+    function buildUnitData(num, words) {
+        let p1 = [], p2Items = [], p2Defs = [], p3 = [], ansP1 = [], ansP2 = [], ansP3 = [];
+
+        words.forEach((w, idx) => {
+            // P1
+            let sent = "";
+            if(w.sentences[0]) sent = w.sentences[0].replace(new RegExp(w.en, 'gi'), "_______");
+            else sent = `(Definition) The word meaning "${w.ch}" is _______ .`;
+            p1.push({ num: idx+1, hint: w.ch.split('；')[0], text: sent, pos: w.pos });
+            ansP1.push(`${idx+1}.${w.en}`);
+
+            // P2
+            p2Items.push({ id: idx+1, txt: w.en });
+            p2Defs.push({ letter: String.fromCharCode(65+idx), txt: w.ch, target: w.en });
+        });
+        
+        // P2 Shuffle
+        let shuffledDefs = [...p2Defs].sort(() => Math.random() - 0.5);
+        p2Items.forEach(item => {
+            const match = shuffledDefs.find(d => d.target === item.txt);
+            ansP2.push(`${item.id}.${match.letter}`);
+        });
+
+        // P3
+        words.forEach((w, idx) => {
+            let qText = "";
+            if(w.sentences[1]) qText = w.sentences[1].replace(new RegExp(w.en, 'gi'), "_______");
+            else if(w.sentences.length === 0) qText = `Which word means "${w.ch}"?`;
+            else qText = `Choose the word for: ${w.ch}`; // Fallback if sentence 1 used in P1
+
+            const distractors = words.filter(x => x!==w).sort(()=>Math.random()-0.5).slice(0,3);
+            const opts = [w, ...distractors].sort(()=>Math.random()-0.5);
+            const labels = ['(A)','(B)','(C)','(D)'];
+            const correct = opts.indexOf(w);
+            
+            p3.push({ num: idx+1, text: qText, opts: opts.map((o,i)=>({L:labels[i], T:o.en})) });
+            ansP3.push(`${idx+1}.${labels[correct]}`);
+        });
+
+        return { 
+            num, words, p1, p2Items, p2Defs: shuffledDefs, p3, 
+            ans: { t: `Unit ${num}`, p1: ansP1, p2: ansP2, p3: ansP3 } 
+        };
+    }
+
+    function buildReviewData(num, words) {
+        const pool = [...words].sort(()=>Math.random()-0.5).slice(0, 15);
+        let qs = [], ans = [];
+        
+        pool.forEach((w, i) => {
+            let txt = w.sentences[0] ? w.sentences[0].replace(new RegExp(w.en,'gi'),"_______") : `Word for: ${w.ch}`;
+            const dis = words.filter(x=>x!==w).sort(()=>Math.random()-0.5).slice(0,3);
+            const opts = [w, ...dis].sort(()=>Math.random()-0.5);
+            const lbls = ['(A)','(B)','(C)','(D)'];
+            
+            qs.push({ num: i+1, text: txt, opts: opts.map((o,x)=>({L:lbls[x], T:o.en})) });
+            ans.push(`${i+1}.${lbls[opts.indexOf(w)]}`);
+        });
+
+        return { num, qs, ans: { t: `Review U${num-4}-${num}`, qs: ans } };
+    }
+
+    // --- HTML Generators ---
+    function renderUnit(d) {
+        const div = document.createElement('div');
+        div.className = 'sheet';
+        div.innerHTML = `
+            <div class="header">
+                <div><h1>Unit ${d.num}</h1><span style="color:#666">${d.words[0].en} - ${d.words[d.words.length-1].en}</span></div>
+                <div class="sub-info">Name: ________ Score: ___</div>
+            </div>
+            
+            <div class="section-tag">Part I. Context Dictation</div>
+            ${d.p1.map(q=>`<div class="q-row">${q.num}. <span class="hint-cn">${q.hint}</span>${q.text} <small>(${q.pos})</small></div>`).join('')}
+
+            <div class="section-tag">Part II. Matching</div>
+            <div class="matching-grid">
+                <div>${d.p2Items.map(i=>`<div>${i.id}. ______ ${i.txt}</div>`).join('')}</div>
+                <div>${d.p2Defs.map(i=>`<div>${i.letter}. ${i.txt}</div>`).join('')}</div>
+            </div>
+
+            <div class="section-tag">Part III. GEPT Mock</div>
+            ${d.p3.map(q=>`
+                <div class="q-row">
+                    <div>${q.num}. ${q.text}</div>
+                    <div class="mc-options">${q.opts.map(o=>`<span>${o.L} ${o.T}</span>`).join('')}</div>
+                </div>
+            `).join('')}
+        `;
+        return div;
+    }
+
+    function renderReview(d) {
+        const div = document.createElement('div');
+        div.className = 'sheet';
+        div.innerHTML = `
+            <div class="header">
+                <h1 style="color:#c0392b">Review Exam (U${d.num-4}-${d.num})</h1>
+                <div class="sub-info">Score: ___</div>
+            </div>
+            <div class="section-tag">Comprehensive Test</div>
+            ${d.qs.map(q=>`<div class="q-row"><div>${q.num}. ${q.text}</div><div class="mc-options">${q.opts.map(o=>`<span>${o.L} ${o.T}</span>`).join('')}</div></div>`).join('')}
+        `;
+        return div;
+    }
+
+    function renderGEPT(num, tip) {
+        const div = document.createElement('div');
+        div.className = 'sheet';
+        div.innerHTML = `
+            <div class="header"><h1 style="color:#0984e3">GEPT Workshop</h1></div>
+            <div class="gept-special"><h3>💡 ${tip.t}</h3><p>${tip.c}</p></div>
+            <div class="section-tag">Practice</div>
+            <div style="height:200px; border:1px solid #ddd; border-radius:8px;"></div>
+        `;
+        return div;
+    }
+
+    function renderAnswers(keys) {
+        const div = document.createElement('div');
+        div.className = 'sheet answer-page';
+        div.innerHTML = `<h2>Answer Key</h2>` + keys.map(k => `
+            <div class="ans-block">
+                <div class="ans-title">${k.t}</div>
+                ${k.p1 ? `I: ${k.p1.map(x=>x.split('.')[1]).join(', ')}` : ''}
+                ${k.p2 ? `<br>II: ${k.p2.join(', ')}` : ''}
+                ${k.p3 ? `<br>III: ${k.p3.join(', ')}` : ''}
+                ${k.qs ? `Ans: ${k.qs.join(', ')}` : ''}
+            </div>
+        `).join('');
+        return div;
+    }
+
+    // Load Demo
+    window.onload = () => {
+        document.getElementById('input-text').value = `Day 1
+abandon v. 遺棄；放棄
+abnormal adj. 不正常的；反常的；變態的
+aboard adv. 在船（飛機、車等）上
+absolute adj. 確實的；十足的；絕對的
+absorb v. 吸收；使全神貫注
+abstract adj. 抽象的`;
+    }
+</script>
+</body>
+</html>
+
